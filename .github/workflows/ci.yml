@@ -5,17 +5,30 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   unittest:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       matrix:
         python-version: ["3.10", "3.12"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m unittest discover -s tests
+      - name: Run unit tests
+        shell: bash
+        run: python -m unittest discover -s tests -v 2>&1 | tee unittest-${{ matrix.python-version }}.log
+      - name: Keep the test log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: unittest-log-${{ matrix.python-version }}
+          path: unittest-${{ matrix.python-version }}.log
+          retention-days: 30
       - run: PYTHONPATH=src python -m openapi_sentinel lint fixtures/offer-api.json
       - run: PYTHONPATH=src python -m openapi_sentinel diff fixtures/offer-api-v1.json fixtures/offer-api-v1.json
