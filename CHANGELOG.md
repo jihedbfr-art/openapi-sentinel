@@ -4,6 +4,7 @@
 
 - Composite GitHub Action for lint/diff and SARIF reports, with an isolated Python environment and workspace path checks.
 - Runner tests and Ubuntu/Windows integration workflow; EN/FR guide with commit-pinned examples.
+- `tools/replay_reference.py` replays the TMF620 4.0.0 to 4.1.0 comparison against a recorded list of 108 findings; the conventions page now gives the exact split (32 D005, 76 D006, 44 of them in request bodies) instead of calling them all response fields. 55 tests.
 
 [Version française](CHANGELOG.fr.md)
 

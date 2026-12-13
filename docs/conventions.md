@@ -32,7 +32,22 @@ Event payload schemas (names ending in `Event`) do not follow the entity pattern
 
 ## A real comparison
 
-`diff` between [TMF620 4.0.0](https://github.com/tmforum-apis/TMF620_ProductCatalog/blob/24e69f3026f2b514baa27d7206540fc7b55bcb45/TMF620-ProductCatalog-v4.0.0.swagger.json) and 4.1.0 (same commit), read 2026-10-16, reports 108 lines over 22 operations, all nested response fields: `@type`, `@baseType` and `@schemaLocation` or `targetServiceSchema` no longer appear inside some referenced objects, and a few numeric values changed type (for example `productOfferingTerm.duration.amount`, because the referenced object changed from `Quantity` to `Duration`). No path or operation was removed. The first release of this tool missed all of it because it only looked at top-level fields; a raw comparison of the two files is what exposed that, and nested fields are now covered by tests. Whether these changes matter depends on the consumer: this is a list to review, not a verdict.
+`diff` between [TMF620 4.0.0](https://github.com/tmforum-apis/TMF620_ProductCatalog/blob/24e69f3026f2b514baa27d7206540fc7b55bcb45/TMF620-ProductCatalog-v4.0.0.swagger.json) and 4.1.0 (same commit), first read 2026-10-16, reports 108 findings over 22 operations, all on nested fields:
+
+| Rule | Count | What changed |
+|---|---|---|
+| D005 | 32 | `@type`, `@baseType` and `@schemaLocation` or `targetServiceSchema` no longer appear inside some referenced objects of responses |
+| D006 | 76 | 56 `string -> integer` and 20 `number -> integer`; 44 of the 76 sit in request bodies (`POST`/`PATCH`), the rest in responses |
+
+The `number -> integer` changes come from referenced objects that changed, for example `productOfferingTerm.duration.amount` because the object went from `Quantity` to `Duration`. The `string -> integer` changes are on fields such as `valueFrom` and `valueTo` of characteristic values. No path or operation was removed. The first release of this tool missed all of it because it only looked at top-level fields; a raw comparison of the two files is what exposed that, and nested fields are now covered by tests. Whether these changes matter depends on the consumer: this is a list to review, not a verdict.
+
+### Replay it
+
+```bash
+python tools/replay_reference.py
+```
+
+The script downloads both files from `raw.githubusercontent.com` at the pinned commit into `build/reference/`, refuses them if their SHA-256 differs from the recorded one, runs `diff`, and compares every finding with [tools/reference/tmf620-4.0.0-4.1.0.json](../tools/reference/tmf620-4.0.0-4.1.0.json). It exits 1 and prints the missing and unexpected lines if anything differs. Only the findings are stored here, not the files. Offline, save the two files yourself and pass `--dir`. After a deliberate change to `diff`, run it with `--write`, review the change of the expected file in the pull request, and update the counts above in both languages: a test checks that this page and its French twin quote the totals of the expected file.
 
 ## What this does not establish
 
