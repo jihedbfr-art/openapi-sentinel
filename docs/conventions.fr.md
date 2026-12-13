@@ -32,12 +32,16 @@ Les schémas de charge d'événement (noms finissant par `Event`) ne suivent pas
 
 ## Une comparaison réelle
 
-`diff` entre [TMF620 4.0.0](https://github.com/tmforum-apis/TMF620_ProductCatalog/blob/24e69f3026f2b514baa27d7206540fc7b55bcb45/TMF620-ProductCatalog-v4.0.0.swagger.json) et 4.1.0 (même commit), lu une première fois le 2026-10-16, renvoie 108 constats sur 22 opérations, tous sur des champs imbriqués :
+`diff` entre [TMF620 4.0.0](https://github.com/tmforum-apis/TMF620_ProductCatalog/blob/24e69f3026f2b514baa27d7206540fc7b55bcb45/TMF620-ProductCatalog-v4.0.0.swagger.json) et 4.1.0 (même commit), lu une première fois le 2026-10-16, renvoie 174 constats sur 29 opérations :
 
 | Règle | Nombre | Ce qui a changé |
 |---|---|---|
 | D005 | 32 | `@type`, `@baseType` et `@schemaLocation` ou `targetServiceSchema` n'apparaissent plus dans certains objets référencés des réponses |
 | D006 | 76 | 56 `string -> integer` et 20 `number -> integer` ; 44 des 76 se trouvent dans des corps de requête (`POST`/`PATCH`), les autres dans des réponses |
+| D007 | 62 | entrées de requête supprimées sur 23 opérations : `id` et `href` en tête de 13 corps d'événements `/listener/...` (26 constats), puis `@baseType`, `@type` ou `targetServiceSchema` dans des corps de création, de mise à jour et d'événement |
+| D008 | 4 | `productOfferingPrice[].id` dans quatre réponses de `/productOffering` : l'objet référencé est passé de `ProductOfferingPriceRef`, qui exige `id`, à `ProductOfferingPriceRefOrValue`, qui n'exige rien |
+
+D009 ne signale rien sur cette paire. Avant l'arrivée de D007 et D008, la même comparaison donnait 108 constats ; les lignes D005 et D006 n'ont pas bougé. Sur un chemin `/listener/...`, c'est l'API qui envoie la requête : un D007 à cet endroit désigne un champ que votre récepteur ne recevra plus.
 
 Les passages de `number` à `integer` viennent d'objets référencés qui ont changé, par exemple `productOfferingTerm.duration.amount`, car l'objet est passé de `Quantity` à `Duration`. Les passages de `string` à `integer` touchent des champs comme `valueFrom` et `valueTo` des valeurs de caractéristiques. Aucun chemin ni aucune opération n'a été supprimé. La première version de l'outil avait tout manqué, car elle ne regardait que les champs de premier niveau ; c'est une comparaison brute des deux fichiers qui l'a révélé, et les champs imbriqués sont maintenant couverts par des tests. L'importance de ces changements dépend du consommateur : c'est une liste à examiner, pas un verdict.
 

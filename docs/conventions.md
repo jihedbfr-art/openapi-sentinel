@@ -32,12 +32,16 @@ Event payload schemas (names ending in `Event`) do not follow the entity pattern
 
 ## A real comparison
 
-`diff` between [TMF620 4.0.0](https://github.com/tmforum-apis/TMF620_ProductCatalog/blob/24e69f3026f2b514baa27d7206540fc7b55bcb45/TMF620-ProductCatalog-v4.0.0.swagger.json) and 4.1.0 (same commit), first read 2026-10-16, reports 108 findings over 22 operations, all on nested fields:
+`diff` between [TMF620 4.0.0](https://github.com/tmforum-apis/TMF620_ProductCatalog/blob/24e69f3026f2b514baa27d7206540fc7b55bcb45/TMF620-ProductCatalog-v4.0.0.swagger.json) and 4.1.0 (same commit), first read 2026-10-16, reports 174 findings over 29 operations:
 
 | Rule | Count | What changed |
 |---|---|---|
 | D005 | 32 | `@type`, `@baseType` and `@schemaLocation` or `targetServiceSchema` no longer appear inside some referenced objects of responses |
 | D006 | 76 | 56 `string -> integer` and 20 `number -> integer`; 44 of the 76 sit in request bodies (`POST`/`PATCH`), the rest in responses |
+| D007 | 62 | request inputs removed on 23 operations: `id` and `href` at the top of 13 `/listener/...` event bodies (26 findings), and `@baseType`, `@type` or `targetServiceSchema` in create, update and event bodies |
+| D008 | 4 | `productOfferingPrice[].id` in four `/productOffering` responses: the referenced object went from `ProductOfferingPriceRef`, which requires `id`, to `ProductOfferingPriceRefOrValue`, which requires nothing |
+
+D009 reports nothing on this pair. Before D007 and D008 existed, the same comparison gave 108 findings; the D005 and D006 lines have not changed. On a `/listener/...` path the API is the one sending the request, so a D007 there is a field your listener will stop receiving.
 
 The `number -> integer` changes come from referenced objects that changed, for example `productOfferingTerm.duration.amount` because the object went from `Quantity` to `Duration`. The `string -> integer` changes are on fields such as `valueFrom` and `valueTo` of characteristic values. No path or operation was removed. The first release of this tool missed all of it because it only looked at top-level fields; a raw comparison of the two files is what exposed that, and nested fields are now covered by tests. Whether these changes matter depends on the consumer: this is a list to review, not a verdict.
 

@@ -63,17 +63,27 @@ class SarifTests(unittest.TestCase):
         run = json.loads(out)['runs'][0]
         changes = compare(load(old), load(new))
         self.assertEqual(len(run['results']), len(changes))
-        self.assertEqual(len(run['tool']['driver']['rules']), 6)
+        self.assertEqual(len(run['tool']['driver']['rules']), 9)
         for result, change in zip(run['results'], changes):
             self.assertEqual(result['level'], 'error')
             self.assertEqual(result['message']['text'], change.message('fr'))
-            source = old if change.rule in {'D001', 'D002', 'D004', 'D005'} else new
+            source = old if change.rule in {'D001', 'D002', 'D004', 'D005', 'D007'} else new
             self.assertEqual(result['locations'][0]['physicalLocation']['artifactLocation']['uri'], artifact_uri(source))
             self.assertIn(change.where, result['locations'][0]['logicalLocations'][0]['fullyQualifiedName'])
 
     def test_removed_operation_points_to_old(self):
         result = report([Change('D002', 'GET /x')], 'new.json', old='old.json')['runs'][0]['results'][0]
         self.assertEqual(result['locations'][0]['physicalLocation']['artifactLocation']['uri'], 'old.json')
+
+    def test_removed_request_input_points_to_old_and_new_rules_have_descriptions(self):
+        data = report([Change('D007', 'POST /x', 'body.a'), Change('D008', 'GET /x', '200 a'), Change('D009', 'GET /x', '200 a: +["b"]')],
+                      'new.json', old='old.json')
+        run = data['runs'][0]
+        uris = [r['locations'][0]['physicalLocation']['artifactLocation']['uri'] for r in run['results']]
+        self.assertEqual(uris, ['old.json', 'new.json', 'new.json'])
+        descriptions = {r['id']: r['shortDescription']['text'] for r in run['tool']['driver']['rules']}
+        self.assertEqual(descriptions['D007'], 'Removed request input')
+        self.assertNotIn('External rule', ' '.join(descriptions.values()))
 
     def test_uri_escapes_special_characters_and_is_relative(self):
         self.assertEqual(artifact_uri(Path.cwd() / 'fixtures' / 'été #1%.json'), 'fixtures/%C3%A9t%C3%A9%20%231%25.json')

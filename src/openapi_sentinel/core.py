@@ -110,6 +110,12 @@ def properties(doc, schema, _seen=None, _depth=0):
     return out
 
 
+def enum_of(doc, schema):
+    """The enum list of a schema, or None when it does not restrict its values."""
+    values = resolve(doc, schema).get("enum")
+    return values if isinstance(values, list) else None
+
+
 def type_of(doc, schema):
     node = resolve(doc, schema)
     return node.get("type") or ("object" if node.get("properties") or node.get("allOf") or node.get("additionalProperties") else "?")
@@ -127,14 +133,14 @@ def deep_properties(doc, schema, prefix="", _path=frozenset(), _depth=0):
     top = resolve(doc, schema)
     if top.get("type") == "array" and isinstance(top.get("items"), dict):
         key = prefix.rstrip(".") + "[]"
-        out[key] = {"type": type_of(doc, top["items"]), "required": False}
+        out[key] = {"type": type_of(doc, top["items"]), "required": False, "enum": enum_of(doc, top["items"])}
         out.update(deep_properties(doc, top["items"], key + ".", _path, _depth + 1))
         return out
     if not prefix:
-        out["(root)"] = {"type": type_of(doc, schema), "required": False}
+        out["(root)"] = {"type": type_of(doc, schema), "required": False, "enum": enum_of(doc, schema)}
     for name, meta in properties(doc, schema).items():
         key = prefix + name
-        out[key] = {"type": meta["type"], "required": meta["required"]}
+        out[key] = {"type": meta["type"], "required": meta["required"], "enum": enum_of(doc, meta["schema"])}
         node = meta["schema"]
         ref = node.get("$ref") if isinstance(node, dict) else None
         if ref in _path:
@@ -143,7 +149,7 @@ def deep_properties(doc, schema, prefix="", _path=frozenset(), _depth=0):
     extra = top.get("additionalProperties")
     if isinstance(extra, dict):
         key = prefix.rstrip(".") + "{}" if prefix else "{}"
-        out[key] = {"type": type_of(doc, extra), "required": False}
+        out[key] = {"type": type_of(doc, extra), "required": False, "enum": enum_of(doc, extra)}
         out.update(deep_properties(doc, extra, key + ".", _path, _depth + 1))
     return out
 
