@@ -1,4 +1,5 @@
 """Run the installed CLI for a composite action without shell interpolation."""
+import argparse
 from contextlib import redirect_stdout
 import io
 import json
@@ -6,7 +7,7 @@ import os
 from pathlib import Path
 import sys
 
-from openapi_sentinel.cli import main as run_cli
+from openapi_sentinel.cli import _rule_ids, main as run_cli
 
 
 def outputs(values):
@@ -25,6 +26,12 @@ def main():
         spec = os.environ.get("SENTINEL_SPEC", "")
         baseline = os.environ.get("SENTINEL_BASELINE", "")
         report_name = os.environ.get("SENTINEL_REPORT", "openapi-sentinel.sarif")
+        ignore = os.environ.get("SENTINEL_IGNORE", "").strip()
+        if ignore:
+            try:
+                _rule_ids(ignore)
+            except argparse.ArgumentTypeError as error:
+                raise ValueError(f"ignore: {error}") from error
         if mode not in ("lint", "diff") or language not in ("en", "fr") or threshold not in ("error", "warn", "never"):
             raise ValueError("unsupported mode, language or threshold")
         if not spec or (mode == "diff" and not baseline):
@@ -42,7 +49,7 @@ def main():
             old.relative_to(workspace)
         if report in (source, old):
             raise ValueError("report must not overwrite an input")
-        arguments = ["--lang", language, "--format", "sarif", mode]
+        arguments = ["--lang", language, "--format", "sarif"] + (["--ignore", ignore] if ignore else []) + [mode]
         arguments += [str(old), str(source)] if mode == "diff" else [str(source), "--fail-on", threshold]
         captured = io.StringIO()
         with redirect_stdout(captured):

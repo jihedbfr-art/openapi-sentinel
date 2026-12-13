@@ -19,6 +19,9 @@ inputs:
   fail-on:
     description: Lint failure threshold, error, warn or never; ignored for diff
     default: error
+  ignore:
+    description: Comma-separated rule ids left out of the report and the exit code, for example S006,D007
+    default: ""
   report:
     description: SARIF output path inside the caller workspace
     default: openapi-sentinel.sarif
@@ -48,6 +51,7 @@ runs:
         SENTINEL_BASELINE: ${{ inputs.baseline }}
         SENTINEL_LANG: ${{ inputs.lang }}
         SENTINEL_FAIL_ON: ${{ inputs.fail-on }}
+        SENTINEL_IGNORE: ${{ inputs.ignore }}
         SENTINEL_REPORT: ${{ inputs.report }}
       run: |
         action_env="$(mktemp -d "$RUNNER_TEMP/openapi-sentinel.XXXXXX")"

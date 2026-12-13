@@ -59,6 +59,7 @@ Les deux descriptions doivent être présentes dans le checkout. L’Action ne r
 | `baseline` | vide | Ancienne version, obligatoire pour diff |
 | `lang` | `en` | `en` ou `fr` pour les messages du rapport |
 | `fail-on` | `error` | `error`, `warn` ou `never` pour lint ; ignoré par diff |
+| `ignore` | vide | Identifiants de règles, séparés par des virgules, écartés du rapport et du code de sortie, par exemple `S006,D007` |
 | `report` | `openapi-sentinel.sarif` | Chemin de sortie dans le workspace, suffixe `.sarif` |
 
 Entrées et rapport sont résolus par rapport au workspace du dépôt appelant et doivent y rester, y compris après résolution des liens symboliques. Les chemins avec espaces ou caractères shell sont traités comme des chemins. Le rapport ne peut pas écraser un fichier d’entrée. Donner un nom différent à chaque invocation.

@@ -59,6 +59,7 @@ Both descriptions must be present in the checkout. The action does not fetch a b
 | `baseline` | empty | Old version, required for diff |
 | `lang` | `en` | `en` or `fr` for report messages |
 | `fail-on` | `error` | `error`, `warn` or `never` for lint; ignored for diff |
+| `ignore` | empty | Comma-separated rule ids left out of the report and the exit code, for example `S006,D007` |
 | `report` | `openapi-sentinel.sarif` | Output path inside the workspace, ending in `.sarif` |
 
 Inputs and reports resolve against the caller repository's workspace and must remain inside it, including after symlink resolution. Paths with spaces or shell characters remain literal paths. The report cannot overwrite an input file. Use a distinct report name for each invocation.

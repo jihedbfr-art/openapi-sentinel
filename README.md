@@ -27,7 +27,18 @@ PYTHONPATH=src python -m openapi_sentinel diff fixtures/offer-api-v1.json fixtur
 
 Or install it (`pip install .`) and use the `openapi-sentinel` command. JSON files work out of the box; YAML needs `pip install pyyaml`.
 
-Options: `--lang en|fr` (messages and report labels; `--help` stays in English), `--format text|json|md|sarif`, and for `lint` `--fail-on error|warn|never` (default `error`). Exit codes: `lint` returns `0` when no finding reaches the `--fail-on` level (warnings and infos may still be printed) and `1` otherwise; `diff` returns `0` when it finds no breaking change and `1` otherwise; `2` means unreadable or malformed input.
+Options: `--lang en|fr` (messages and report labels; `--help` stays in English), `--format text|json|md|sarif`, `--ignore RULES` (see below), and for `lint` `--fail-on error|warn|never` (default `error`). Exit codes: `lint` returns `0` when no finding reaches the `--fail-on` level (warnings and infos may still be printed) and `1` otherwise; `diff` returns `0` when it finds no breaking change and `1` otherwise; `2` means unreadable or malformed input.
+
+### Turning a rule off
+
+`--ignore` takes comma-separated rule ids and can be repeated. Ignored findings are left out of every output format and do not count for the exit code:
+
+```bash
+PYTHONPATH=src python -m openapi_sentinel --ignore S006,S008 lint fixtures/offer-api-weak.json
+PYTHONPATH=src python -m openapi_sentinel --ignore D005 diff fixtures/offer-api-v1.json fixtures/offer-api-v2.json
+```
+
+Ids are case-insensitive and any prefix is accepted, so rule-pack ids work too. A value that is not a list of ids (`all`, `S-001`, an empty string) is refused with exit 2. An id that matches nothing is not reported: check the spelling. There is no configuration file; keep the option in the script or workflow that runs the check, where reviewers can see it. For `lint`, `--fail-on never` is the other way to keep findings visible without failing.
 
 ## GitHub Action
 
@@ -100,7 +111,7 @@ GitHub documents the upload action and required permissions in [Uploading a SARI
 python -m unittest discover -s tests
 ```
 
-80 tests, standard library only. Fixtures are invented APIs in `fixtures/`.
+88 tests, standard library only. Fixtures are invented APIs in `fixtures/`.
 
 The TMF620 4.0.0 to 4.1.0 comparison quoted in [docs/conventions.md](docs/conventions.md#replay-it) is replayed with `python tools/replay_reference.py`. It needs network access to download the two public files; the unit tests do not.
 
