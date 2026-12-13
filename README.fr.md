@@ -87,16 +87,16 @@ GitHub décrit l'action et les permissions requises dans [Téléverser un fichie
 
 | Règle | Niveau | Contrôle |
 |---|---|---|
-| S001 | erreur/avert. | chaque opération a un `operationId` unique |
-| S002 | avert. | le `GET` de collection accepte `fields`, `offset`, `limit` |
-| S003 | avert. | le 200 du `GET` de collection déclare `X-Total-Count` et `X-Result-Count` |
-| S004 | avert. | les schémas avec un `href` ont aussi `id` et `@type` (les charges de notification se terminant par `Event` sont ignorées) |
-| S005 | avert. | chaque opération déclare 400 et 500, plus 404 sur les chemins avec identifiant |
-| S006 | info | un point d'inscription `POST /hub` existe |
-| S007 | avert. | `info.version` est présent |
-| S008 | info | chaque opération a un résumé ou une description |
+| [S001](docs/rules/S001.fr.md) | erreur/avert. | chaque opération a un `operationId` unique |
+| [S002](docs/rules/S002.fr.md) | avert. | le `GET` de collection accepte `fields`, `offset`, `limit` |
+| [S003](docs/rules/S003.fr.md) | avert. | le 200 du `GET` de collection déclare `X-Total-Count` et `X-Result-Count` |
+| [S004](docs/rules/S004.fr.md) | avert. | les schémas avec un `href` ont aussi `id` et `@type` (les charges de notification se terminant par `Event` sont ignorées) |
+| [S005](docs/rules/S005.fr.md) | avert. | chaque opération déclare 400 et 500, plus 404 sur les chemins avec identifiant |
+| [S006](docs/rules/S006.fr.md) | info | un point d'inscription `POST /hub` existe |
+| [S007](docs/rules/S007.fr.md) | avert. | `info.version` est présent |
+| [S008](docs/rules/S008.fr.md) | info | chaque opération a un résumé ou une description |
 
-`diff` signale : chemin supprimé (D001), opération supprimée (D002), nouvelle entrée obligatoire (D003), réponse de succès supprimée (D004), champ de réponse supprimé (D005), type de champ modifié (D006), entrée de requête supprimée (D007), champ de réponse devenu facultatif (D008), valeurs d'énumération modifiées dans le sens qui gêne l'appelant (D009). Les ajouts ne sont pas signalés. D007 à D009 ont chacune une page avec un exemple : [D007](docs/rules/D007.fr.md), [D008](docs/rules/D008.fr.md), [D009](docs/rules/D009.fr.md).
+`diff` signale : chemin supprimé (D001), opération supprimée (D002), nouvelle entrée obligatoire (D003), réponse de succès supprimée (D004), champ de réponse supprimé (D005), type de champ modifié (D006), entrée de requête supprimée (D007), champ de réponse devenu facultatif (D008), valeurs d'énumération modifiées dans le sens qui gêne l'appelant (D009). Les ajouts ne sont pas signalés. Chaque règle a sa page, avec un exemple, ses limites et la façon de la désactiver : [docs/rules](docs/rules/README.fr.md).
 
 ## Limites
 
@@ -111,7 +111,7 @@ GitHub décrit l'action et les permissions requises dans [Téléverser un fichie
 python -m unittest discover -s tests
 ```
 
-88 tests, bibliothèque standard uniquement. Les jeux d'essai sont des API inventées dans `fixtures/`.
+90 tests, bibliothèque standard uniquement. Les jeux d'essai sont des API inventées dans `fixtures/`.
 
 La comparaison TMF620 4.0.0 vers 4.1.0 citée dans [docs/conventions.fr.md](docs/conventions.fr.md#la-rejouer) se rejoue avec `python tools/replay_reference.py`. Il faut un accès réseau pour télécharger les deux fichiers publics ; les tests unitaires, eux, n'en ont pas besoin.
 

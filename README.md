@@ -87,16 +87,16 @@ GitHub documents the upload action and required permissions in [Uploading a SARI
 
 | Rule | Level | Checks |
 |---|---|---|
-| S001 | error/warn | every operation has a unique `operationId` |
-| S002 | warn | collection `GET` accepts `fields`, `offset`, `limit` |
-| S003 | warn | collection `GET` 200 declares `X-Total-Count` and `X-Result-Count` |
-| S004 | warn | schemas with an `href` also have `id` and `@type` (notification payloads ending in `Event` are skipped) |
-| S005 | warn | each operation declares 400 and 500, plus 404 on paths with an identifier |
-| S006 | info | a `POST /hub` registration endpoint exists |
-| S007 | warn | `info.version` is present |
-| S008 | info | each operation has a summary or description |
+| [S001](docs/rules/S001.md) | error/warn | every operation has a unique `operationId` |
+| [S002](docs/rules/S002.md) | warn | collection `GET` accepts `fields`, `offset`, `limit` |
+| [S003](docs/rules/S003.md) | warn | collection `GET` 200 declares `X-Total-Count` and `X-Result-Count` |
+| [S004](docs/rules/S004.md) | warn | schemas with an `href` also have `id` and `@type` (notification payloads ending in `Event` are skipped) |
+| [S005](docs/rules/S005.md) | warn | each operation declares 400 and 500, plus 404 on paths with an identifier |
+| [S006](docs/rules/S006.md) | info | a `POST /hub` registration endpoint exists |
+| [S007](docs/rules/S007.md) | warn | `info.version` is present |
+| [S008](docs/rules/S008.md) | info | each operation has a summary or description |
 
-`diff` reports: path removed (D001), operation removed (D002), new required input (D003), success response removed (D004), response field removed (D005), field type changed (D006), request input removed (D007), response field no longer required (D008), enum values changed in the direction that hurts callers (D009). Additive changes are not reported. Each of D007 to D009 has a page with an example: [D007](docs/rules/D007.md), [D008](docs/rules/D008.md), [D009](docs/rules/D009.md).
+`diff` reports: path removed (D001), operation removed (D002), new required input (D003), success response removed (D004), response field removed (D005), field type changed (D006), request input removed (D007), response field no longer required (D008), enum values changed in the direction that hurts callers (D009). Additive changes are not reported. Every rule has a page with an example, its limits and how to turn it off: [docs/rules](docs/rules/README.md).
 
 ## Limits
 
@@ -111,7 +111,7 @@ GitHub documents the upload action and required permissions in [Uploading a SARI
 python -m unittest discover -s tests
 ```
 
-88 tests, standard library only. Fixtures are invented APIs in `fixtures/`.
+90 tests, standard library only. Fixtures are invented APIs in `fixtures/`.
 
 The TMF620 4.0.0 to 4.1.0 comparison quoted in [docs/conventions.md](docs/conventions.md#replay-it) is replayed with `python tools/replay_reference.py`. It needs network access to download the two public files; the unit tests do not.
 
