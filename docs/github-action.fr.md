@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check description
         id: sentinel
-        uses: jihedbfr-art/openapi-sentinel@cdef50117cae0396ef48dd0c4be6af796d303010
+        uses: jihedbfr-art/openapi-sentinel@a164176df756d5690c1ed83e201f0bdad5f07a27
         with:
           spec: api/openapi.yaml
           fail-on: warn
@@ -41,7 +41,7 @@ Les deux descriptions doivent être présentes dans le checkout. L’Action ne r
 ```yaml
 - name: Detect breaking changes
   id: sentinel
-  uses: jihedbfr-art/openapi-sentinel@cdef50117cae0396ef48dd0c4be6af796d303010
+  uses: jihedbfr-art/openapi-sentinel@a164176df756d5690c1ed83e201f0bdad5f07a27
   with:
     mode: diff
     baseline: api/old.yaml
