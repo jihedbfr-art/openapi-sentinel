@@ -100,7 +100,9 @@ GitHub documents the upload action and required permissions in [Uploading a SARI
 python -m unittest discover -s tests
 ```
 
-53 tests, standard library only. Fixtures are invented APIs in `fixtures/`.
+55 tests, standard library only. Fixtures are invented APIs in `fixtures/`.
+
+The TMF620 4.0.0 to 4.1.0 comparison quoted in [docs/conventions.md](docs/conventions.md#replay-it) is replayed with `python tools/replay_reference.py`. It needs network access to download the two public files; the unit tests do not.
 
 See [mutation coverage](docs/mutations.md) for the fixed seed, 3,000 inputs, 9,000 calls and limits.
 

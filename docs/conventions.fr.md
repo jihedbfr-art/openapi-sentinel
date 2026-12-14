@@ -32,7 +32,22 @@ Les schémas de charge d'événement (noms finissant par `Event`) ne suivent pas
 
 ## Une comparaison réelle
 
-`diff` entre [TMF620 4.0.0](https://github.com/tmforum-apis/TMF620_ProductCatalog/blob/24e69f3026f2b514baa27d7206540fc7b55bcb45/TMF620-ProductCatalog-v4.0.0.swagger.json) et 4.1.0 (même commit), lu le 2026-10-16, renvoie 108 lignes sur 22 opérations, toutes des champs de réponse imbriqués : `@type`, `@baseType` et `@schemaLocation` ou `targetServiceSchema` n'apparaissent plus dans certains objets référencés, et quelques valeurs numériques ont changé de type (par exemple `productOfferingTerm.duration.amount`, car l'objet référencé est passé de `Quantity` à `Duration`). Aucun chemin ni aucune opération n'a été supprimé. La première version de l'outil avait tout manqué, car elle ne regardait que les champs de premier niveau ; c'est une comparaison brute des deux fichiers qui l'a révélé, et les champs imbriqués sont maintenant couverts par des tests. L'importance de ces changements dépend du consommateur : c'est une liste à examiner, pas un verdict.
+`diff` entre [TMF620 4.0.0](https://github.com/tmforum-apis/TMF620_ProductCatalog/blob/24e69f3026f2b514baa27d7206540fc7b55bcb45/TMF620-ProductCatalog-v4.0.0.swagger.json) et 4.1.0 (même commit), lu une première fois le 2026-10-16, renvoie 108 constats sur 22 opérations, tous sur des champs imbriqués :
+
+| Règle | Nombre | Ce qui a changé |
+|---|---|---|
+| D005 | 32 | `@type`, `@baseType` et `@schemaLocation` ou `targetServiceSchema` n'apparaissent plus dans certains objets référencés des réponses |
+| D006 | 76 | 56 `string -> integer` et 20 `number -> integer` ; 44 des 76 se trouvent dans des corps de requête (`POST`/`PATCH`), les autres dans des réponses |
+
+Les passages de `number` à `integer` viennent d'objets référencés qui ont changé, par exemple `productOfferingTerm.duration.amount`, car l'objet est passé de `Quantity` à `Duration`. Les passages de `string` à `integer` touchent des champs comme `valueFrom` et `valueTo` des valeurs de caractéristiques. Aucun chemin ni aucune opération n'a été supprimé. La première version de l'outil avait tout manqué, car elle ne regardait que les champs de premier niveau ; c'est une comparaison brute des deux fichiers qui l'a révélé, et les champs imbriqués sont maintenant couverts par des tests. L'importance de ces changements dépend du consommateur : c'est une liste à examiner, pas un verdict.
+
+### La rejouer
+
+```bash
+python tools/replay_reference.py
+```
+
+Le script télécharge les deux fichiers depuis `raw.githubusercontent.com`, au commit épinglé, dans `build/reference/`. Il les refuse si leur SHA-256 ne correspond pas à l'empreinte enregistrée, lance `diff`, puis compare chaque constat à [tools/reference/tmf620-4.0.0-4.1.0.json](../tools/reference/tmf620-4.0.0-4.1.0.json). Au moindre écart, il affiche les lignes manquantes et inattendues et sort avec le code 1. Seuls les constats sont conservés ici, pas les fichiers. Hors ligne, enregistrez vous-même les deux fichiers et passez `--dir`. Après une modification voulue de `diff`, relancez avec `--write`, relisez l'évolution du fichier attendu dans la pull request et mettez à jour les nombres ci-dessus dans les deux langues : un test vérifie que cette page et sa jumelle anglaise citent les totaux du fichier attendu.
 
 ## Ce que cela n'établit pas
 
