@@ -44,7 +44,7 @@ PYTHONPATH=src python -m openapi_sentinel --lang fr --format sarif diff fixtures
 
 Le rapport contient les descriptions de toutes les règles internes en anglais et un résultat par constat, avec les messages dans la langue demandée. `error`, `warn` et `info` deviennent `error`, `warning` et `note` ; chaque résultat de diff porte le niveau `error`. Sans constat, le tableau `results` est vide. Les codes de sortie et `--fail-on` gardent leur sens actuel.
 
-Les localisations contiennent une URI de fichier encodée et le chemin logique du constat, sans numéro de ligne inventé. Les fichiers dans le répertoire courant ont un chemin relatif ; les fichiers externes conservent une URI absolue. Lancez la commande à la racine du dépôt pour un téléversement portable. Les chemins, opérations, réponses et champs supprimés pointent vers l'ancien fichier ; les nouvelles obligations et les types modifiés vers le nouveau. Conservez les deux descriptions dans le checkout pour téléverser un diff. Les règles externes reçoivent une description générique en anglais et gardent leurs propres messages de résultat.
+Les localisations contiennent une URI de fichier encodée et le chemin logique du constat, sans numéro de ligne inventé. Les fichiers dans le répertoire courant ont un chemin relatif ; les fichiers externes conservent une URI absolue. Lancez la commande à la racine du dépôt pour un téléversement portable. Les chemins, opérations, réponses, champs de réponse et entrées de requête supprimés pointent vers l'ancien fichier ; les nouvelles obligations, les types modifiés, les champs devenus facultatifs et les changements d'énumération vers le nouveau. Conservez les deux descriptions dans le checkout pour téléverser un diff. Les règles externes reçoivent une description générique en anglais et gardent leurs propres messages de résultat.
 
 Voici un **fragment de job à copier**, pas un workflow installé. Il suppose Python 3.10+ et l'organisation des sources de ce dépôt ; adaptez le chemin d'entrée. Le téléversement reste exécuté après des constats (code 1), mais le contrôle reste en échec. Une erreur d'entrée (code 2) fait échouer le contrôle et empêche le téléversement. Pour un diff, utilisez la commande diff et une catégorie distincte comme `openapi-sentinel-diff`.
 
@@ -85,14 +85,14 @@ GitHub décrit l'action et les permissions requises dans [Téléverser un fichie
 | S007 | avert. | `info.version` est présent |
 | S008 | info | chaque opération a un résumé ou une description |
 
-`diff` signale : chemin supprimé (D001), opération supprimée (D002), nouvelle entrée obligatoire (D003), réponse de succès supprimée (D004), champ de réponse supprimé (D005), type de champ modifié (D006). Les ajouts ne sont pas signalés.
+`diff` signale : chemin supprimé (D001), opération supprimée (D002), nouvelle entrée obligatoire (D003), réponse de succès supprimée (D004), champ de réponse supprimé (D005), type de champ modifié (D006), entrée de requête supprimée (D007), champ de réponse devenu facultatif (D008), valeurs d'énumération modifiées dans le sens qui gêne l'appelant (D009). Les ajouts ne sont pas signalés. D007 à D009 ont chacune une page avec un exemple : [D007](docs/rules/D007.fr.md), [D008](docs/rules/D008.fr.md), [D009](docs/rules/D009.fr.md).
 
 ## Limites
 
 - Contrôles statiques du fichier de description uniquement. Rien n'est appelé : le comportement d'un service en marche n'est pas testé.
 - Swagger 2.0 et OpenAPI 3.x sont lus ; seules les références `$ref` locales sont suivies.
 - Les conventions sont des observations sur cinq fichiers publics, résumées dans [docs/conventions.fr.md](docs/conventions.fr.md). C'est un point de départ, pas une norme. Sur ces cinq mêmes fichiers, l'outil signale cinq schémas (`Addressable` deux fois, `EntityValue`, `Place`, `Service`) qui portent un `href` sans `@type`, et rien d'autre.
-- `diff` compare les propriétés d'objets (y compris imbriquées), pas les variantes `oneOf`/`anyOf` ni les valeurs d'énumération, et ne signale ni un champ devenu facultatif ni un format plus étroit. Un champ retiré d'un corps de requête n'est pas signalé, bien qu'un serveur strict puisse rejeter les appelants qui l'envoient encore.
+- `diff` compare les propriétés d'objets, y compris imbriquées (branches `allOf` fusionnées), pas les variantes `oneOf`/`anyOf` : un changement à l'intérieur d'une variante n'est pas signalé, et un champ déplacé dans une variante apparaît comme supprimé ([détails](docs/rules/variants.fr.md)). `nullable`, `format`, `pattern`, `const` et les bornes numériques ne sont pas comparés.
 
 ## Tests
 
@@ -100,7 +100,7 @@ GitHub décrit l'action et les permissions requises dans [Téléverser un fichie
 python -m unittest discover -s tests
 ```
 
-55 tests, bibliothèque standard uniquement. Les jeux d'essai sont des API inventées dans `fixtures/`.
+80 tests, bibliothèque standard uniquement. Les jeux d'essai sont des API inventées dans `fixtures/`.
 
 La comparaison TMF620 4.0.0 vers 4.1.0 citée dans [docs/conventions.fr.md](docs/conventions.fr.md#la-rejouer) se rejoue avec `python tools/replay_reference.py`. Il faut un accès réseau pour télécharger les deux fichiers publics ; les tests unitaires, eux, n'en ont pas besoin.
 

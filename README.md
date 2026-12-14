@@ -44,7 +44,7 @@ PYTHONPATH=src python -m openapi_sentinel --lang fr --format sarif diff fixtures
 
 The report includes all core rule descriptions in English and one result per finding, with messages in the requested language. `error`, `warn` and `info` become `error`, `warning` and `note`; every diff result is an `error`. An empty report has an empty `results` array. Exit codes and `--fail-on` keep their existing meaning.
 
-Locations contain an encoded file URI and the finding's logical path, without guessed line numbers. Paths inside the current working directory are relative; external files retain an absolute file URI. Run from the repository root for portable uploads. Removed paths, operations, responses and fields point to the old file; new requirements and changed types point to the new file. Keep both descriptions in the checkout for a diff upload. External rule packs receive a generic English rule description and retain their own result messages.
+Locations contain an encoded file URI and the finding's logical path, without guessed line numbers. Paths inside the current working directory are relative; external files retain an absolute file URI. Run from the repository root for portable uploads. Removed paths, operations, responses, response fields and request inputs point to the old file; new requirements, changed types, fields no longer required and enum changes point to the new file. Keep both descriptions in the checkout for a diff upload. External rule packs receive a generic English rule description and retain their own result messages.
 
 The following is a **copyable job fragment**, not an installed workflow. It assumes Python 3.10+ and this repository's source layout; adapt the input path to your repository. The upload still runs after findings (exit 1), while the check remains failed. Input errors (exit 2) fail the check and skip upload. For diff reports use the diff command and a separate category such as `openapi-sentinel-diff`.
 
@@ -85,14 +85,14 @@ GitHub documents the upload action and required permissions in [Uploading a SARI
 | S007 | warn | `info.version` is present |
 | S008 | info | each operation has a summary or description |
 
-`diff` reports: path removed (D001), operation removed (D002), new required input (D003), success response removed (D004), response field removed (D005), field type changed (D006). Additive changes are not reported.
+`diff` reports: path removed (D001), operation removed (D002), new required input (D003), success response removed (D004), response field removed (D005), field type changed (D006), request input removed (D007), response field no longer required (D008), enum values changed in the direction that hurts callers (D009). Additive changes are not reported. Each of D007 to D009 has a page with an example: [D007](docs/rules/D007.md), [D008](docs/rules/D008.md), [D009](docs/rules/D009.md).
 
 ## Limits
 
 - Static checks on the description file only. Nothing is called, so behaviour of a running service is not tested.
 - Swagger 2.0 and OpenAPI 3.x are read; only local `$ref` pointers are followed.
 - The conventions are observations from five public files, summarised in [docs/conventions.md](docs/conventions.md). They are a starting point, not a standard. Run on those same five files, the tool reports five schemas (`Addressable` twice, `EntityValue`, `Place`, `Service`) that carry an `href` without an `@type`, and nothing else.
-- `diff` compares top-level and nested object properties, not `oneOf`/`anyOf` variants or enum values, and a field turning optional or a narrower format are not reported. A field removed from a request body is not reported, although a strict server may reject callers that still send it.
+- `diff` compares top-level and nested object properties (`allOf` merged), not `oneOf`/`anyOf` variants: a change inside a variant is not reported, and a field moved into one reads as removed ([details](docs/rules/variants.md)). `nullable`, `format`, `pattern`, `const` and numeric bounds are not compared.
 
 ## Tests
 
@@ -100,7 +100,7 @@ GitHub documents the upload action and required permissions in [Uploading a SARI
 python -m unittest discover -s tests
 ```
 
-55 tests, standard library only. Fixtures are invented APIs in `fixtures/`.
+80 tests, standard library only. Fixtures are invented APIs in `fixtures/`.
 
 The TMF620 4.0.0 to 4.1.0 comparison quoted in [docs/conventions.md](docs/conventions.md#replay-it) is replayed with `python tools/replay_reference.py`. It needs network access to download the two public files; the unit tests do not.
 

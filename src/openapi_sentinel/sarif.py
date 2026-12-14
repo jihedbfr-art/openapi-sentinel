@@ -17,6 +17,8 @@ DESCRIPTIONS = {
     "D001": "Removed path", "D002": "Removed operation",
     "D003": "New required input", "D004": "Removed success response",
     "D005": "Removed response field", "D006": "Changed field type",
+    "D007": "Removed request input", "D008": "Response field no longer required",
+    "D009": "Changed enum values",
 }
 LEVELS = {"error": "error", "warn": "warning", "info": "note"}
 
@@ -38,7 +40,7 @@ def report(findings, filename, lang="en", *, old=None):
     uris = {}
     for finding in findings:
         rules.setdefault(finding.rule, "External rule " + finding.rule)
-        source = old if old is not None and finding.rule in {"D001", "D002", "D004", "D005"} else filename
+        source = old if old is not None and finding.rule in {"D001", "D002", "D004", "D005", "D007"} else filename
         if source not in uris:
             uris[source] = artifact_uri(source)
         logical = finding.where

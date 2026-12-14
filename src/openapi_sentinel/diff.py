@@ -1,7 +1,8 @@
 """Compare two versions of one API description and list changes that can break callers."""
 from dataclasses import dataclass
+import json
 
-from .core import deep_properties, operations, resolve
+from .core import deep_properties, enum_of, operations, resolve
 
 BREAKING = {
     "D001": ("path removed", "chemin supprimé"),
@@ -10,6 +11,9 @@ BREAKING = {
     "D004": ("success response removed: {detail}", "réponse de succès supprimée : {detail}"),
     "D005": ("response field removed: {detail}", "champ de réponse supprimé : {detail}"),
     "D006": ("type changed: {detail}", "type modifié : {detail}"),
+    "D007": ("request input removed: {detail}", "entrée de requête supprimée : {detail}"),
+    "D008": ("response field no longer required: {detail}", "champ de réponse devenu facultatif : {detail}"),
+    "D009": ("enum values changed: {detail}", "valeurs d'énumération modifiées : {detail}"),
 }
 
 
@@ -41,16 +45,17 @@ def _request_inputs(doc, op):
     for raw in op["parameters"]:
         p = resolve(doc, raw)
         if p.get("in") == "body":
-            items["body"] = {"type": "object", "required": bool(p.get("required"))}
+            items["body"] = {"type": "object", "required": bool(p.get("required")), "enum": None}
             for name, meta in deep_properties(doc, p.get("schema", {})).items():
                 items[f"body.{name}"] = meta
         elif p.get("name"):
             kind = p.get("type") or resolve(doc, p.get("schema", {})).get("type") or "?"
-            items[f"{p.get('in', '?')}.{p['name']}"] = {"type": kind, "required": bool(p.get("required"))}
+            enum = p.get("enum") if isinstance(p.get("enum"), list) else enum_of(doc, p.get("schema", {}))
+            items[f"{p.get('in', '?')}.{p['name']}"] = {"type": kind, "required": bool(p.get("required")), "enum": enum}
     request = resolve(doc, op.get("requestBody", {}))
     content = request.get("content") or {}
     if content:
-        items["body"] = {"type": "object", "required": bool(request.get("required"))}
+        items["body"] = {"type": "object", "required": bool(request.get("required")), "enum": None}
     for label, schema in _media_schemas(content):
         for name, meta in deep_properties(doc, schema).items():
             items[f"body{label}.{name}"] = meta
@@ -70,6 +75,40 @@ def _responses(doc, op):
             out[code + label] = deep_properties(doc, schema or {})
         out.setdefault(code, {})
     return out
+
+
+def _values(enum):
+    return {json.dumps(v, sort_keys=True, ensure_ascii=False): v for v in enum}
+
+
+def _shown(keys):
+    return "[" + ", ".join(sorted(keys)) + "]"
+
+
+def _request_enum(before, after):
+    """Detail when the new version accepts fewer values than the old one, else None."""
+    if after is None:
+        return None
+    if before is None:
+        return "* -> " + _shown(_values(after))
+    lost = _values(before).keys() - _values(after).keys()
+    return "-" + _shown(lost) if lost else None
+
+
+def _response_enum(before, after):
+    """Detail when the new version may return a value the old one never did, else None."""
+    if before is None:
+        return None
+    if after is None:
+        return _shown(_values(before)) + " -> *"
+    gained = _values(after).keys() - _values(before).keys()
+    return "+" + _shown(gained) if gained else None
+
+
+def _topmost(keys):
+    """Drop keys whose parent object, array or body is also in the set: report a removal once."""
+    keys = set(keys)
+    return [k for k in keys if not any(k != other and k.startswith(other) and k[len(other)] in ".[{<" for other in keys)]
 
 
 def compare(old, new):
@@ -94,6 +133,11 @@ def compare(old, new):
                 changes.append(Change("D003", where, key))
             if key in before and before[key]["type"] != meta["type"] and "?" not in (before[key]["type"], meta["type"]):
                 changes.append(Change("D006", where, f"{key}: {before[key]['type']} -> {meta['type']}"))
+            narrowed = _request_enum(before[key].get("enum"), meta.get("enum")) if key in before else None
+            if narrowed:
+                changes.append(Change("D009", where, f"{key}: {narrowed}"))
+        for key in _topmost(set(before) - set(after)):
+            changes.append(Change("D007", where, key))
         resp_before, resp_after = _responses(old, op), _responses(new, other)
         for code, fields in resp_before.items():
             if code not in resp_after:
@@ -102,6 +146,13 @@ def compare(old, new):
             for name, meta in fields.items():
                 if name not in resp_after[code]:
                     changes.append(Change("D005", where, f"{code} {name}"))
-                elif meta["type"] != resp_after[code][name]["type"] and "?" not in (meta["type"], resp_after[code][name]["type"]):
-                    changes.append(Change("D006", where, f"{code} {name}: {meta['type']} -> {resp_after[code][name]['type']}"))
+                    continue
+                now = resp_after[code][name]
+                if meta["type"] != now["type"] and "?" not in (meta["type"], now["type"]):
+                    changes.append(Change("D006", where, f"{code} {name}: {meta['type']} -> {now['type']}"))
+                if meta["required"] and not now["required"]:
+                    changes.append(Change("D008", where, f"{code} {name}"))
+                widened = _response_enum(meta.get("enum"), now.get("enum"))
+                if widened:
+                    changes.append(Change("D009", where, f"{code} {name}: {widened}"))
     return sorted(changes, key=lambda c: (c.rule, c.where, c.detail))
