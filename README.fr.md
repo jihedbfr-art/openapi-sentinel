@@ -27,7 +27,18 @@ PYTHONPATH=src python -m openapi_sentinel --lang fr diff fixtures/offer-api-v1.j
 
 Ou installez-le (`pip install .`) et utilisez la commande `openapi-sentinel`. Le JSON fonctionne tel quel ; le YAML demande `pip install pyyaml`.
 
-Options : `--lang en|fr` (messages et libellés du rapport ; `--help` reste en anglais), `--format text|json|md|sarif`, et pour `lint` `--fail-on error|warn|never` (défaut `error`). Codes de sortie : `lint` renvoie `0` quand aucun constat n'atteint le niveau `--fail-on` (des avertissements et infos peuvent quand même s'afficher) et `1` sinon ; `diff` renvoie `0` sans rupture et `1` sinon ; `2` signifie entrée illisible ou mal formée.
+Options : `--lang en|fr` (messages et libellés du rapport ; `--help` reste en anglais), `--format text|json|md|sarif`, `--ignore RÈGLES` (voir plus bas), et pour `lint` `--fail-on error|warn|never` (défaut `error`). Codes de sortie : `lint` renvoie `0` quand aucun constat n'atteint le niveau `--fail-on` (des avertissements et infos peuvent quand même s'afficher) et `1` sinon ; `diff` renvoie `0` sans rupture et `1` sinon ; `2` signifie entrée illisible ou mal formée.
+
+### Désactiver une règle
+
+`--ignore` prend des identifiants de règles séparés par des virgules et peut être répété. Les constats écartés disparaissent de tous les formats de sortie et ne comptent plus pour le code de sortie :
+
+```bash
+PYTHONPATH=src python -m openapi_sentinel --ignore S006,S008 lint fixtures/offer-api-weak.json
+PYTHONPATH=src python -m openapi_sentinel --ignore D005 diff fixtures/offer-api-v1.json fixtures/offer-api-v2.json
+```
+
+La casse ne compte pas et tout préfixe est accepté : les identifiants des packs de règles fonctionnent aussi. Une valeur qui n'est pas une liste d'identifiants (`all`, `S-001`, chaîne vide) est refusée avec le code 2. Un identifiant qui ne correspond à rien n'est pas signalé : vérifiez l'orthographe. Il n'y a pas de fichier de configuration ; laissez l'option dans le script ou le workflow qui lance le contrôle, là où les relecteurs la voient. Pour `lint`, `--fail-on never` est l'autre moyen de garder les constats visibles sans faire échouer.
 
 ## Action GitHub
 
@@ -100,7 +111,7 @@ GitHub décrit l'action et les permissions requises dans [Téléverser un fichie
 python -m unittest discover -s tests
 ```
 
-80 tests, bibliothèque standard uniquement. Les jeux d'essai sont des API inventées dans `fixtures/`.
+88 tests, bibliothèque standard uniquement. Les jeux d'essai sont des API inventées dans `fixtures/`.
 
 La comparaison TMF620 4.0.0 vers 4.1.0 citée dans [docs/conventions.fr.md](docs/conventions.fr.md#la-rejouer) se rejoue avec `python tools/replay_reference.py`. Il faut un accès réseau pour télécharger les deux fichiers publics ; les tests unitaires, eux, n'en ont pas besoin.
 

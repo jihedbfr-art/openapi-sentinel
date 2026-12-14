@@ -2,6 +2,7 @@
 import argparse
 from functools import lru_cache
 import json
+import re
 import sys
 from importlib import metadata
 
@@ -64,11 +65,22 @@ def _emit_diff(changes, args):
             print(LABELS[args.lang]["none_diff"])
 
 
+def _rule_ids(text):
+    """--ignore value: comma-separated rule ids such as S006,D007 (any prefix, so rule packs work too)."""
+    ids = {part.strip().upper() for part in text.split(",") if part.strip()}
+    bad = sorted(i for i in ids if not re.fullmatch(r"[A-Z]+[0-9]+", i))
+    if not ids or bad:
+        raise argparse.ArgumentTypeError(f"expected rule ids such as S006,D007, got {text!r}")
+    return ids
+
+
 @lru_cache(maxsize=1)
 def _parser():
     parser = argparse.ArgumentParser(prog="openapi-sentinel", description="Lint and compare OpenAPI/Swagger descriptions. Offline, no network.")
     parser.add_argument("--lang", choices=("en", "fr"), default="en")
     parser.add_argument("--format", choices=("text", "json", "md", "sarif"), default="text")
+    parser.add_argument("--ignore", type=_rule_ids, action="append", default=[], metavar="RULES",
+                        help="comma-separated rule ids left out of the report and the exit code, e.g. S006,D007; repeatable")
     sub = parser.add_subparsers(dest="command", required=True)
     p_lint = sub.add_parser("lint", help="check conventions")
     p_lint.add_argument("file")
@@ -82,13 +94,14 @@ def _parser():
 def main(argv=None):
     parser = _parser()
     args = parser.parse_args(argv)
+    ignored = set().union(*args.ignore)
     try:
         if args.command == "lint":
-            findings = lint(load(args.file), _extra_rules())
+            findings = [f for f in lint(load(args.file), _extra_rules()) if f.rule not in ignored]
             _emit_lint(findings, args)
             bad = {"error": (ERROR,), "warn": (ERROR, WARN), "never": ()}[args.fail_on]
             return 1 if any(f.severity in bad for f in findings) else 0
-        changes = compare(load(args.old), load(args.new))
+        changes = [c for c in compare(load(args.old), load(args.new)) if c.rule not in ignored]
         _emit_diff(changes, args)
         return 1 if changes else 0
     except SentinelError as error:

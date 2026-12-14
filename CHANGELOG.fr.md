@@ -6,6 +6,7 @@
 - Tests du runner et workflow d’intégration Ubuntu/Windows ; guide EN/FR avec exemples fixés à un commit.
 - `tools/replay_reference.py` rejoue la comparaison TMF620 4.0.0 vers 4.1.0 et la confronte à une liste enregistrée de 108 constats ; la page des conventions donne maintenant la répartition exacte (32 D005, 76 D006, dont 44 dans des corps de requête) au lieu de les présenter tous comme des champs de réponse. 55 tests.
 - Trois règles `diff` : entrée de requête supprimée (D007), champ de réponse devenu facultatif (D008), valeurs d'énumération modifiées (D009 : une valeur de requête qui n'est plus acceptée ou une restriction nouvelle ; une valeur de réponse qui peut désormais arriver ou une énumération retirée). Une position documentée et testée sur `oneOf`/`anyOf`. Le rejeu TMF620 donne maintenant 174 constats (62 D007, 4 D008 ; D005 et D006 inchangés). Le corpus de mutations se termine désormais sur 2 370 appels en code 1 au lieu de 1 950. 80 tests.
+- `--ignore RÈGLES` (et l'entrée `ignore` de l'Action) écarte des règles du rapport et du code de sortie, pour `lint` comme pour `diff`. 88 tests.
 
 [English version](CHANGELOG.md)
 
