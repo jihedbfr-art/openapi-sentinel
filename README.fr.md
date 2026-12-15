@@ -104,6 +104,7 @@ GitHub décrit l'action et les permissions requises dans [Téléverser un fichie
 - Swagger 2.0 et OpenAPI 3.x sont lus ; seules les références `$ref` locales sont suivies.
 - Les conventions sont des observations sur cinq fichiers publics, résumées dans [docs/conventions.fr.md](docs/conventions.fr.md). C'est un point de départ, pas une norme. Sur ces cinq mêmes fichiers, l'outil signale cinq schémas (`Addressable` deux fois, `EntityValue`, `Place`, `Service`) qui portent un `href` sans `@type`, et rien d'autre.
 - `diff` compare les propriétés d'objets, y compris imbriquées (branches `allOf` fusionnées), pas les variantes `oneOf`/`anyOf` : un changement à l'intérieur d'une variante n'est pas signalé, et un champ déplacé dans une variante apparaît comme supprimé ([détails](docs/rules/variants.fr.md)). `nullable`, `format`, `pattern`, `const` et les bornes numériques ne sont pas comparés.
+- Une comparaison mesurée avec oasdiff sur la paire TMF620, avec ce que chaque outil signale ou non : [docs/comparison.fr.md](docs/comparison.fr.md). C'est une paire de fichiers et une version de chaque outil, pas un classement.
 
 ## Tests
 

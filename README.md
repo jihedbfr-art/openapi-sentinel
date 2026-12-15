@@ -104,6 +104,7 @@ GitHub documents the upload action and required permissions in [Uploading a SARI
 - Swagger 2.0 and OpenAPI 3.x are read; only local `$ref` pointers are followed.
 - The conventions are observations from five public files, summarised in [docs/conventions.md](docs/conventions.md). They are a starting point, not a standard. Run on those same five files, the tool reports five schemas (`Addressable` twice, `EntityValue`, `Place`, `Service`) that carry an `href` without an `@type`, and nothing else.
 - `diff` compares top-level and nested object properties (`allOf` merged), not `oneOf`/`anyOf` variants: a change inside a variant is not reported, and a field moved into one reads as removed ([details](docs/rules/variants.md)). `nullable`, `format`, `pattern`, `const` and numeric bounds are not compared.
+- One measured comparison with oasdiff on the TMF620 pair, with what each tool does and does not report: [docs/comparison.md](docs/comparison.md). It is one pair of files and one version of each tool, not a ranking.
 
 ## Tests
 
