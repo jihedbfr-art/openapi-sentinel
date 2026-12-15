@@ -8,6 +8,7 @@
 - Three `diff` rules: request input removed (D007), response field no longer required (D008), enum values changed (D009: a request value no longer accepted or a new restriction; a response value that may now be returned or an enum dropped). A documented and tested position on `oneOf`/`anyOf`. The TMF620 replay now gives 174 findings (62 D007, 4 D008, D005 and D006 unchanged). The mutation corpus now ends with 2,370 exit-1 calls instead of 1,950. 80 tests.
 - `--ignore RULES` (and the Action input `ignore`) leaves rules out of the report and the exit code, for `lint` and `diff`. 88 tests.
 - One page per rule in `docs/rules/` (EN/FR) for S001–S008 and D001–D006, with an example output, known false positives and how to turn the rule off, plus an index. A test checks that every rule has both pages and that their links resolve. 90 tests.
+- `docs/comparison.md` (EN/FR): a measured comparison with oasdiff 1.44.0 on TMF620 4.0.0 to 4.1.0. oasdiff reports 278 request-side changes and none on responses for these Swagger 2.0 files; Sentinel reports 174. Documentation only.
 
 [Version française](CHANGELOG.fr.md)
 
