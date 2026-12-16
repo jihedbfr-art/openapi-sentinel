@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="assets/jihedailabs-logo.svg" alt="JihedAiLabs" width="120" height="120">
+  <img src="https://raw.githubusercontent.com/jihedbfr-art/openapi-sentinel/main/assets/jihedailabs-logo.svg" alt="JihedAiLabs" width="120" height="120">
 </p>
 
 # openapi-sentinel
 
-[Version française](README.fr.md)
+[Version française](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/README.fr.md)
 
 Check an OpenAPI/Swagger description against the habits of telecom-style REST APIs, and list the changes between two versions that would break existing callers. Offline, no account, no dependency, no AI required.
 
@@ -12,7 +12,7 @@ Check an OpenAPI/Swagger description against the habits of telecom-style REST AP
 
 ## Why it exists
 
-Public telecom Open API descriptions share a lot of structure: the same paging parameters, the same count headers, entities that carry `id`, `href` and `@type`, a `/hub` endpoint for notifications. Teams that publish their own APIs in this style drift from it without noticing, and a renamed or removed field breaks consumers quietly. This tool turns those habits into checks you can run in a minute, and it tells you which public files the habit was observed in ([docs/conventions.md](docs/conventions.md)).
+Public telecom Open API descriptions share a lot of structure: the same paging parameters, the same count headers, entities that carry `id`, `href` and `@type`, a `/hub` endpoint for notifications. Teams that publish their own APIs in this style drift from it without noticing, and a renamed or removed field breaks consumers quietly. This tool turns those habits into checks you can run in a minute, and it tells you which public files the habit was observed in ([docs/conventions.md](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/docs/conventions.md)).
 
 ## Quick start
 
@@ -42,7 +42,7 @@ Ids are case-insensitive and any prefix is accepted, so rule-pack ids work too. 
 
 ## GitHub Action
 
-Run lint or diff in a PR with a SARIF report: [complete examples and limits](docs/github-action.md). The proposed action preserves failing checks and exposes outputs for retaining the report. Examples pin a commit; no stable tag or Marketplace listing is claimed.
+Run lint or diff in a PR with a SARIF report: [complete examples and limits](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/docs/github-action.md). The proposed action preserves failing checks and exposes outputs for retaining the report. Examples pin a commit; no stable tag or Marketplace listing is claimed.
 
 ## SARIF reports
 
@@ -87,24 +87,24 @@ GitHub documents the upload action and required permissions in [Uploading a SARI
 
 | Rule | Level | Checks |
 |---|---|---|
-| [S001](docs/rules/S001.md) | error/warn | every operation has a unique `operationId` |
-| [S002](docs/rules/S002.md) | warn | collection `GET` accepts `fields`, `offset`, `limit` |
-| [S003](docs/rules/S003.md) | warn | collection `GET` 200 declares `X-Total-Count` and `X-Result-Count` |
-| [S004](docs/rules/S004.md) | warn | schemas with an `href` also have `id` and `@type` (notification payloads ending in `Event` are skipped) |
-| [S005](docs/rules/S005.md) | warn | each operation declares 400 and 500, plus 404 on paths with an identifier |
-| [S006](docs/rules/S006.md) | info | a `POST /hub` registration endpoint exists |
-| [S007](docs/rules/S007.md) | warn | `info.version` is present |
-| [S008](docs/rules/S008.md) | info | each operation has a summary or description |
+| [S001](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/docs/rules/S001.md) | error/warn | every operation has a unique `operationId` |
+| [S002](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/docs/rules/S002.md) | warn | collection `GET` accepts `fields`, `offset`, `limit` |
+| [S003](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/docs/rules/S003.md) | warn | collection `GET` 200 declares `X-Total-Count` and `X-Result-Count` |
+| [S004](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/docs/rules/S004.md) | warn | schemas with an `href` also have `id` and `@type` (notification payloads ending in `Event` are skipped) |
+| [S005](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/docs/rules/S005.md) | warn | each operation declares 400 and 500, plus 404 on paths with an identifier |
+| [S006](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/docs/rules/S006.md) | info | a `POST /hub` registration endpoint exists |
+| [S007](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/docs/rules/S007.md) | warn | `info.version` is present |
+| [S008](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/docs/rules/S008.md) | info | each operation has a summary or description |
 
-`diff` reports: path removed (D001), operation removed (D002), new required input (D003), success response removed (D004), response field removed (D005), field type changed (D006), request input removed (D007), response field no longer required (D008), enum values changed in the direction that hurts callers (D009). Additive changes are not reported. Every rule has a page with an example, its limits and how to turn it off: [docs/rules](docs/rules/README.md).
+`diff` reports: path removed (D001), operation removed (D002), new required input (D003), success response removed (D004), response field removed (D005), field type changed (D006), request input removed (D007), response field no longer required (D008), enum values changed in the direction that hurts callers (D009). Additive changes are not reported. Every rule has a page with an example, its limits and how to turn it off: [docs/rules](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/docs/rules/README.md).
 
 ## Limits
 
 - Static checks on the description file only. Nothing is called, so behaviour of a running service is not tested.
 - Swagger 2.0 and OpenAPI 3.x are read; only local `$ref` pointers are followed.
-- The conventions are observations from five public files, summarised in [docs/conventions.md](docs/conventions.md). They are a starting point, not a standard. Run on those same five files, the tool reports five schemas (`Addressable` twice, `EntityValue`, `Place`, `Service`) that carry an `href` without an `@type`, and nothing else.
-- `diff` compares top-level and nested object properties (`allOf` merged), not `oneOf`/`anyOf` variants: a change inside a variant is not reported, and a field moved into one reads as removed ([details](docs/rules/variants.md)). `nullable`, `format`, `pattern`, `const` and numeric bounds are not compared.
-- One measured comparison with oasdiff on the TMF620 pair, with what each tool does and does not report: [docs/comparison.md](docs/comparison.md). It is one pair of files and one version of each tool, not a ranking.
+- The conventions are observations from five public files, summarised in [docs/conventions.md](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/docs/conventions.md). They are a starting point, not a standard. Run on those same five files, the tool reports five schemas (`Addressable` twice, `EntityValue`, `Place`, `Service`) that carry an `href` without an `@type`, and nothing else.
+- `diff` compares top-level and nested object properties (`allOf` merged), not `oneOf`/`anyOf` variants: a change inside a variant is not reported, and a field moved into one reads as removed ([details](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/docs/rules/variants.md)). `nullable`, `format`, `pattern`, `const` and numeric bounds are not compared.
+- One measured comparison with oasdiff on the TMF620 pair, with what each tool does and does not report: [docs/comparison.md](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/docs/comparison.md). It is one pair of files and one version of each tool, not a ranking.
 
 ## Tests
 
@@ -114,13 +114,13 @@ python -m unittest discover -s tests
 
 90 tests, standard library only. Fixtures are invented APIs in `fixtures/`.
 
-The TMF620 4.0.0 to 4.1.0 comparison quoted in [docs/conventions.md](docs/conventions.md#replay-it) is replayed with `python tools/replay_reference.py`. It needs network access to download the two public files; the unit tests do not.
+The TMF620 4.0.0 to 4.1.0 comparison quoted in [docs/conventions.md](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/docs/conventions.md#replay-it) is replayed with `python tools/replay_reference.py`. It needs network access to download the two public files; the unit tests do not.
 
-See [mutation coverage](docs/mutations.md) for the fixed seed, 3,000 inputs, 9,000 calls and limits.
+See [mutation coverage](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/docs/mutations.md) for the fixed seed, 3,000 inputs, 9,000 calls and limits.
 
 ## Extending
 
-Rule functions can be added from outside through the `openapi_sentinel.rule_packs` entry-point group; see [docs/extending.md](docs/extending.md).
+Rule functions can be added from outside through the `openapi_sentinel.rule_packs` entry-point group; see [docs/extending.md](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/docs/extending.md).
 
 ## Study path
 
@@ -128,15 +128,15 @@ The ideas behind these checks are explained, with sources and exercises, in the 
 
 ## Licence and contact
 
-Code: [Apache License 2.0](LICENSE). Advanced features can be discussed on request: see [COMMERCIAL.md](COMMERCIAL.md).
+Code: [Apache License 2.0](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/LICENSE). Advanced features can be discussed on request: see [COMMERCIAL.md](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/COMMERCIAL.md).
 
 ## Distribution checks
 
-[Distribution checks](DISTRIBUTION.md) — Build and verify the source archive and wheel, then exercise the installed commands outside the checkout.
+[Distribution checks](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/DISTRIBUTION.md) — Build and verify the source archive and wheel, then exercise the installed commands outside the checkout.
 
 ---
 
 <p align="center">
-  <img src="assets/jihedailabs-logo.svg" alt="JihedAiLabs" width="80" height="80"><br>
+  <img src="https://raw.githubusercontent.com/jihedbfr-art/openapi-sentinel/main/assets/jihedailabs-logo.svg" alt="JihedAiLabs" width="80" height="80"><br>
   <sub>Built and maintained under <b>JihedAiLabs</b>.</sub>
 </p>
