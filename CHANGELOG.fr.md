@@ -2,6 +2,7 @@
 
 ## Non publié
 
+- Empaquetage : la licence est maintenant l'expression SPDX `Apache-2.0`, avec `license-files` pour `LICENSE` et `NOTICE.md`, ce qui supprime l'avertissement du build sur l'ancienne table de licence. Demande `setuptools>=77`. Les métadonnées construites affichent `License-Expression: Apache-2.0` ; `twine check --strict` passe.
 - Action GitHub composite pour lint/diff et rapports SARIF, avec environnement Python isolé et contrôle des chemins du workspace.
 - Tests du runner et workflow d’intégration Ubuntu/Windows ; guide EN/FR avec exemples fixés à un commit.
 - `tools/replay_reference.py` rejoue la comparaison TMF620 4.0.0 vers 4.1.0 et la confronte à une liste enregistrée de 108 constats ; la page des conventions donne maintenant la répartition exacte (32 D005, 76 D006, dont 44 dans des corps de requête) au lieu de les présenter tous comme des champs de réponse. 55 tests.
