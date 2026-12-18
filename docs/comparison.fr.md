@@ -60,7 +60,7 @@ paths:
 | Swagger 2.0 | No breaking changes to report | D005 `note` supprimé, D006 `total` string -> integer (code 1) |
 | OpenAPI 3.0 | `response-property-type-changed` pour `total` | D005 `note` supprimé, D006 `total` string -> integer (code 1) |
 
-Pour la paire Swagger 2.0, `oasdiff diff` voit bien la modification, mais la range sous `responses > "200" > extensions > schema` au lieu de la lire comme un schéma. C'est ce que montre la sortie ; la raison, à l'intérieur d'oasdiff, n'a pas été étudiée. Il en va de même avec des tableaux, des `$ref`, un `produces` global ou par opération, et un type de média `;charset=utf-8` : tout en Swagger 2.0, tout muet sur les réponses. En OpenAPI 3.0, le changement de type a été signalé avec un objet direct, un tableau et un `$ref`. oasdiff 1.45.0 est sorti le 14 décembre 2026 ; ses notes de version ne mentionnent pas ce cas, et il n'a pas été lancé pour cette page.
+Pour la paire Swagger 2.0, `oasdiff diff` voit bien la modification, mais la range sous `responses > "200" > extensions > schema` au lieu de la lire comme un schéma. C'est ce que montre la sortie ; la raison, à l'intérieur d'oasdiff, n'a pas été étudiée. Il en va de même avec des tableaux, des `$ref`, un `produces` global ou par opération, et un type de média `;charset=utf-8` : tout en Swagger 2.0, tout muet sur les réponses. En OpenAPI 3.0, le changement de type a été signalé avec un objet direct, un tableau et un `$ref`. oasdiff 1.45.0 est sorti le 14 décembre 2026. Ses notes de version ne mentionnent pas ce cas. Il a été lancé ensuite, le 17 décembre 2026, sur deux entrées : la paire TMF620 donne les mêmes 278 (216 `request-parameter-property-type-specialized`, 62 `request-parameter-property-removed`, aucun côté réponse), et la paire Swagger 2.0 minimale ci-dessus donne toujours « No breaking changes to report ». Les variantes tableau, `$ref`, `produces` et charset n'ont pas été relancées avec la 1.45.0.
 
 Deux détails pratiques relevés en chemin. Sans `--fail-on`, oasdiff rend le code 0 même lorsqu'il affiche une erreur. Et il signale correctement les changements de requête en Swagger 2.0 : ses 278 viennent de là.
 
@@ -76,7 +76,7 @@ Dans la paire OpenAPI 3.0, `note` est un champ de réponse facultatif qui dispar
 
 ## Ce que cela suggère, et ce que cela n'établit pas
 
-Pour des descriptions Swagger 2.0, les règles de réponse de Sentinel couvrent ce qu'oasdiff 1.44.0 n'a pas signalé sur ces fichiers. Pour les corps de requête, oasdiff couvre davantage (`format`). Les deux peuvent tourner côte à côte dans un pipeline. Convertir un fichier Swagger 2.0 en OpenAPI 3.0 avant oasdiff pourrait combler l'écart sur les réponses ; ce n'a pas été testé.
+Pour des descriptions Swagger 2.0, les règles de réponse de Sentinel couvrent ce que les versions 1.44.0 et 1.45.0 d'oasdiff n'ont pas signalé sur ces fichiers. Pour les corps de requête, oasdiff couvre davantage (`format`). Les deux peuvent tourner côte à côte dans un pipeline. Convertir un fichier Swagger 2.0 en OpenAPI 3.0 avant oasdiff pourrait combler l'écart sur les réponses ; ce n'a pas été testé.
 
 Une paire de fichiers, une version de chaque outil, un jour. Cela ne dit pas quel outil est meilleur sur votre API, et un oasdiff plus récent peut se comporter autrement.
 
