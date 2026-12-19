@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - `docs/comparison.md` (EN/FR): oasdiff 1.45.0 was run on the TMF620 pair and on the minimal Swagger 2.0 pair; both give the same result as 1.44.0. The page no longer says it was not run. The array, `$ref`, `produces` and charset variants were not repeated. Documentation only.
 - Packaging: the licence is now the SPDX expression `Apache-2.0` with `license-files` for `LICENSE` and `NOTICE.md`, so the build no longer warns about the deprecated licence table. Needs `setuptools>=77`. The built metadata shows `License-Expression: Apache-2.0`; `twine check --strict` passes.
