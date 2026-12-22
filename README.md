@@ -27,7 +27,7 @@ PYTHONPATH=src python -m openapi_sentinel diff fixtures/offer-api-v1.json fixtur
 
 Or install it (`pip install .`) and use the `openapi-sentinel` command. JSON files work out of the box; YAML needs `pip install pyyaml`.
 
-Options: `--lang en|fr` (messages and report labels; `--help` stays in English), `--format text|json|md|sarif`, `--ignore RULES` (see below), and for `lint` `--fail-on error|warn|never` (default `error`). Exit codes: `lint` returns `0` when no finding reaches the `--fail-on` level (warnings and infos may still be printed) and `1` otherwise; `diff` returns `0` when it finds no breaking change and `1` otherwise; `2` means unreadable or malformed input.
+Options: `--lang en|fr` (messages and report labels; `--help` stays in English), `--format text|json|md|sarif`, `--ignore RULES` (see below), `--version`, and for `lint` `--fail-on error|warn|never` (default `error`). Exit codes: `lint` returns `0` when no finding reaches the `--fail-on` level (warnings and infos may still be printed) and `1` otherwise; `diff` returns `0` when it finds no breaking change and `1` otherwise; `2` means unreadable or malformed input.
 
 ### Turning a rule off
 

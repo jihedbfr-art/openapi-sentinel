@@ -6,6 +6,7 @@ import re
 import sys
 from importlib import metadata
 
+from . import __version__
 from .core import SentinelError, load
 from .diff import compare
 from .rules import ERROR, WARN, lint
@@ -77,6 +78,7 @@ def _rule_ids(text):
 @lru_cache(maxsize=1)
 def _parser():
     parser = argparse.ArgumentParser(prog="openapi-sentinel", description="Lint and compare OpenAPI/Swagger descriptions. Offline, no network.")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--lang", choices=("en", "fr"), default="en")
     parser.add_argument("--format", choices=("text", "json", "md", "sarif"), default="text")
     parser.add_argument("--ignore", type=_rule_ids, action="append", default=[], metavar="RULES",
@@ -92,6 +94,9 @@ def _parser():
 
 
 def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):  # redirected output defaults to the ANSI code page on Windows
+        if hasattr(stream, "reconfigure"):  # a caller may have swapped in a StringIO
+            stream.reconfigure(encoding="utf-8")
     parser = _parser()
     args = parser.parse_args(argv)
     ignored = set().union(*args.ignore)
