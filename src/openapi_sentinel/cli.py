@@ -1,10 +1,13 @@
-"""Command line: openapi-sentinel lint FILE | diff OLD NEW."""
+"""Command line: openapi-sentinel lint PATH [PATH ...] | diff OLD NEW."""
 import argparse
+from fnmatch import fnmatch
 from functools import lru_cache
+from glob import glob
 import json
 import re
 import sys
 from importlib import metadata
+from pathlib import Path
 
 from . import __version__
 from .core import SentinelError, load
@@ -13,11 +16,12 @@ from .rules import ERROR, WARN, lint
 from .sarif import report
 
 PACK_GROUP = "openapi_sentinel.rule_packs"  # extension point: installed packs may add rule functions
+SUFFIXES = (".json", ".yaml", ".yml")
 
 LABELS = {
-    "en": {"break": "BREAKING", "lint_head": "| Rule | Severity | Where | Message |", "diff_head": "| Rule | Where | Change |",
+    "en": {"break": "BREAKING", "file": "File", "lint_head": "| Rule | Severity | Where | Message |", "diff_head": "| Rule | Where | Change |",
            "none_lint": "No findings.", "none_diff": "No breaking change found."},
-    "fr": {"break": "RUPTURE", "lint_head": "| Règle | Gravité | Où | Message |", "diff_head": "| Règle | Où | Changement |",
+    "fr": {"break": "RUPTURE", "file": "Fichier", "lint_head": "| Règle | Gravité | Où | Message |", "diff_head": "| Règle | Où | Changement |",
            "none_lint": "Aucun constat.", "none_diff": "Aucune rupture détectée."},
 }
 
@@ -32,20 +36,34 @@ def _extra_rules():
     return rules
 
 
-def _emit_lint(findings, args):
+def _emit_lint(results, many, args):
+    """`results` is [(file, findings)]. The file is shown only when the input is more than one plain file."""
+    rows = [(name, f) for name, findings in results for f in findings]
     if args.format == "sarif":
-        print(json.dumps(report(findings, args.file, args.lang), ensure_ascii=False))
+        reports = [report(findings, name, args.lang) for name, findings in results]
+        merged = reports[0]
+        driver = merged["runs"][0]["tool"]["driver"]
+        rules = {rule["id"]: rule for one in reports for rule in one["runs"][0]["tool"]["driver"]["rules"]}
+        driver["rules"] = [rules[key] for key in sorted(rules)]
+        merged["runs"][0]["results"] = [r for one in reports for r in one["runs"][0]["results"]]
+        print(json.dumps(merged, ensure_ascii=False))
     elif args.format == "json":
-        print(json.dumps([{"rule": f.rule, "severity": f.severity, "where": f.where,
-                           "message": f.message(args.lang)} for f in findings], ensure_ascii=False, indent=2))
+        print(json.dumps([{**({"file": str(name)} if many else {}), "rule": f.rule, "severity": f.severity,
+                           "where": f.where, "message": f.message(args.lang)} for name, f in rows],
+                         ensure_ascii=False, indent=2))
     elif args.format == "md":
-        print(LABELS[args.lang]["lint_head"] + "\n|---|---|---|---|")
-        for f in findings:
-            print(f"| {f.rule} | {f.severity} | `{f.where}` | {f.message(args.lang)} |")
+        head = LABELS[args.lang]["lint_head"]
+        if many:
+            head = f"| {LABELS[args.lang]['file']} {head}"
+        print(head + "\n|---|---|---|---|" + ("---|" if many else ""))
+        for name, f in rows:
+            prefix = f"| {name} " if many else ""
+            print(f"{prefix}| {f.rule} | {f.severity} | `{f.where}` | {f.message(args.lang)} |")
     else:
-        for f in findings:
-            print(f"{f.severity.upper():5} {f.rule} {f.where}: {f.message(args.lang)}")
-        if not findings:
+        for name, f in rows:
+            prefix = f"{name} " if many else ""
+            print(f"{f.severity.upper():5} {f.rule} {prefix}{f.where}: {f.message(args.lang)}")
+        if not rows:
             print(LABELS[args.lang]["none_lint"])
 
 
@@ -64,6 +82,45 @@ def _emit_diff(changes, args):
             print(f"{LABELS[args.lang]['break']} {c.rule} {c.where}: {c.message(args.lang)}")
         if not changes:
             print(LABELS[args.lang]["none_diff"])
+
+
+def _inputs(names, excluded):
+    """Expand directories and glob patterns to (path, found) pairs, sorted and without duplicates.
+
+    `found` is True for a file met while walking a directory: the caller may skip it with a warning.
+    """
+    out = {}
+    for name in names:
+        if Path(name).is_dir():
+            matches = [(p, p.relative_to(name).as_posix(), True) for p in Path(name).rglob("*")
+                       if p.is_file() and p.suffix.lower() in SUFFIXES]
+        elif not Path(name).exists() and any(c in name for c in "*?["):
+            matches = [(Path(p), Path(p).as_posix(), False) for p in glob(name, recursive=True) if Path(p).is_file()]
+            if not matches:
+                raise ValueError(f"no file matches {name}")
+        else:
+            out[Path(name)] = False  # named explicitly: never excluded, errors are not skipped
+            continue
+        for path, relative, found in matches:
+            if not any(fnmatch(relative, pattern) or fnmatch(path.as_posix(), pattern) for pattern in excluded):
+                out[path] = out.get(path, True) and found
+    return sorted(out.items(), key=lambda item: item[0].as_posix())
+
+
+def _lint_paths(args, ignored):
+    results, extra = [], _extra_rules()
+    for path, found in _inputs(args.paths, args.exclude):
+        try:
+            findings = lint(load(path), extra)
+        except (SentinelError, TypeError, AttributeError, KeyError, ValueError) as error:
+            if not found:
+                raise
+            print(f"warning: skipped {path}: {error}", file=sys.stderr)
+            continue
+        results.append((path, [f for f in findings if f.rule not in ignored]))
+    if not results:
+        raise SentinelError("no OpenAPI/Swagger description found in " + ", ".join(args.paths))
+    return results
 
 
 def _rule_ids(text):
@@ -85,7 +142,9 @@ def _parser():
                         help="comma-separated rule ids left out of the report and the exit code, e.g. S006,D007; repeatable")
     sub = parser.add_subparsers(dest="command", required=True)
     p_lint = sub.add_parser("lint", help="check conventions")
-    p_lint.add_argument("file")
+    p_lint.add_argument("paths", nargs="+", metavar="PATH", help="file, directory or glob pattern")
+    p_lint.add_argument("--exclude", action="append", default=[], metavar="PATTERN",
+                        help="glob pattern of files to leave out of directories and patterns; repeatable")
     p_lint.add_argument("--fail-on", choices=("error", "warn", "never"), default="error")
     p_diff = sub.add_parser("diff", help="list breaking changes between two versions")
     p_diff.add_argument("old")
@@ -102,8 +161,10 @@ def main(argv=None):
     ignored = set().union(*args.ignore)
     try:
         if args.command == "lint":
-            findings = [f for f in lint(load(args.file), _extra_rules()) if f.rule not in ignored]
-            _emit_lint(findings, args)
+            results = _lint_paths(args, ignored)
+            many = len(args.paths) > 1 or str(results[0][0]) != str(Path(args.paths[0]))
+            _emit_lint(results, many, args)
+            findings = [f for _, found in results for f in found]
             bad = {"error": (ERROR,), "warn": (ERROR, WARN), "never": ()}[args.fail_on]
             return 1 if any(f.severity in bad for f in findings) else 0
         changes = [c for c in compare(load(args.old), load(args.new)) if c.rule not in ignored]

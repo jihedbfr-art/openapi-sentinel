@@ -1,0 +1,9 @@
+- id: openapi-sentinel-lint
+  name: openapi-sentinel lint
+  description: Offline lint of OpenAPI/Swagger descriptions.
+  entry: openapi-sentinel lint
+  language: python
+  types_or: [json, yaml]
+  files: '(openapi|swagger)[^/]*\.(json|ya?ml)$'
+  additional_dependencies: ['pyyaml>=6']
+  pass_filenames: true

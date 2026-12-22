@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `lint` accepts several files, directories and glob patterns, with `--exclude`. Output for a single file is unchanged. A run that checks nothing exits 2.
+- `.pre-commit-hooks.yaml` defines the `openapi-sentinel-lint` hook. The hook was not run with pre-commit itself. 100 tests.
+
 ## 0.3.0
 
 - Reports and error messages are written as UTF-8, also when redirected on Windows. Before, French reports came out in the system code page (invalid JSON and SARIF files), and a path with characters outside it stopped the run with exit 2.

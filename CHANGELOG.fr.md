@@ -1,5 +1,10 @@
 # Historique
 
+## Non publié
+
+- `lint` accepte plusieurs fichiers, des dossiers et des motifs, avec `--exclude`. La sortie pour un seul fichier ne change pas. Une exécution qui ne contrôle rien sort avec le code 2.
+- `.pre-commit-hooks.yaml` définit le hook `openapi-sentinel-lint`. Le hook n'a pas été essayé avec pre-commit lui-même. 100 tests.
+
 ## 0.3.0
 
 - Les rapports et les messages d'erreur sont écrits en UTF-8, y compris redirigés sous Windows. Avant, les rapports en français sortaient dans la page de codes du système (fichiers JSON et SARIF invalides), et un chemin contenant des caractères hors de cette page arrêtait l'exécution avec le code 2.

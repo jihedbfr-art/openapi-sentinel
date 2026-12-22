@@ -25,7 +25,7 @@ PYTHONPATH=src python -m openapi_sentinel lint fixtures/offer-api-weak.json
 PYTHONPATH=src python -m openapi_sentinel diff fixtures/offer-api-v1.json fixtures/offer-api-v2.json
 ```
 
-Or install it (`pip install .`) and use the `openapi-sentinel` command. JSON files work out of the box; YAML needs `pip install pyyaml`.
+Or install it (`pip install .` in the clone, or `pip install "git+https://github.com/jihedbfr-art/openapi-sentinel.git"` without one) and use the `openapi-sentinel` command. No package has been published to a package index yet. JSON files work out of the box; YAML needs `pip install pyyaml`.
 
 Options: `--lang en|fr` (messages and report labels; `--help` stays in English), `--format text|json|md|sarif`, `--ignore RULES` (see below), `--version`, and for `lint` `--fail-on error|warn|never` (default `error`). Exit codes: `lint` returns `0` when no finding reaches the `--fail-on` level (warnings and infos may still be printed) and `1` otherwise; `diff` returns `0` when it finds no breaking change and `1` otherwise; `2` means unreadable or malformed input.
 
@@ -39,6 +39,23 @@ PYTHONPATH=src python -m openapi_sentinel --ignore D005 diff fixtures/offer-api-
 ```
 
 Ids are case-insensitive and any prefix is accepted, so rule-pack ids work too. A value that is not a list of ids (`all`, `S-001`, an empty string) is refused with exit 2. An id that matches nothing is not reported: check the spelling. There is no configuration file; keep the option in the script or workflow that runs the check, where reviewers can see it. For `lint`, `--fail-on never` is the other way to keep findings visible without failing.
+
+## Several files and pre-commit
+
+`lint` takes several paths. A directory is walked for `*.json`, `*.yaml` and `*.yml`, a quoted pattern such as `'apis/**/*.json'` is expanded by the tool, and `--exclude PATTERN` (repeatable, after `lint`) leaves files out. Output is sorted by path, and names the file when there is more than one. A file met while walking a directory that is not an OpenAPI/Swagger description is skipped with a warning on stderr. That includes a broken description, so name a file explicitly when it must be checked: it then fails with exit 2. A run that ends up checking nothing also exits 2. `diff` still takes exactly two files.
+
+As a [pre-commit](https://pre-commit.com) hook, an example to copy into your own `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/jihedbfr-art/openapi-sentinel
+    rev: COMMIT_SHA
+    hooks:
+      - id: openapi-sentinel-lint
+        args: [--fail-on, warn]
+```
+
+Replace `COMMIT_SHA` with the commit (or release tag) you want to pin. By default the hook only looks at JSON and YAML files with `openapi` or `swagger` in the name; set `files:` to match yours.
 
 ## GitHub Action
 
@@ -112,7 +129,7 @@ GitHub documents the upload action and required permissions in [Uploading a SARI
 python -m unittest discover -s tests
 ```
 
-90 tests, standard library only. Fixtures are invented APIs in `fixtures/`.
+100 tests, standard library only. Fixtures are invented APIs in `fixtures/`.
 
 The TMF620 4.0.0 to 4.1.0 comparison quoted in [docs/conventions.md](https://github.com/jihedbfr-art/openapi-sentinel/blob/main/docs/conventions.md#replay-it) is replayed with `python tools/replay_reference.py`. It needs network access to download the two public files; the unit tests do not.
 
