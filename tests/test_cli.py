@@ -6,9 +6,10 @@ import sys
 import tempfile
 import unittest
 
-from openapi_sentinel import __version__
-
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from openapi_sentinel import __version__  # noqa: E402
 
 
 def run(*args):
